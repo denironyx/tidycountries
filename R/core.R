@@ -47,18 +47,19 @@ get_country_info <- function(country_value, geometry = FALSE){
 
   # Filter data for "all" countries or specific country
   result <- if (country_value_lower == 'all') {
-    restcountries_data %>%
-      select(all_of(select_countries_columns))
+    restcountries_data
   } else {
     restcountries_data %>%
       filter(
         str_to_lower(cca2) == country_value_lower |
           str_to_lower(cca3) ==  country_value_lower |
           str_to_lower(common_name) == country_value_lower
-      ) %>%
-      select(all_of(select_countries_columns)) %>%
-      distinct()
+      )
   }
+
+  result <- result %>%
+    select(all_of(select_countries_columns)) %>%
+    distinct()
 
   # Check if result is empty and provide a warning message if no data is found
   if (nrow(result) == 0) {
