@@ -18,3 +18,21 @@ test_that("get_country_info returns all countries when 'all' is passed", {
   expect_true(nrow(result) > 200 ) # assuming data has 200+ countries
   expect_true("Nigeria" %in% result$common_name)
 })
+
+test_that("get_country_info('all') does not return duplicate rows", {
+  result <- get_country_info("all")
+
+  expect_equal(nrow(result), nrow(dplyr::distinct(result)))
+  expect_equal(nrow(dplyr::filter(result, common_name == "United States")), 1)
+  expect_equal(
+    dplyr::filter(result, common_name == "Russia"),
+    get_country_info("Russia")
+  )
+  expect_equal(get_country_info("ALL"), result)
+
+  result_geom <- suppressWarnings(get_country_info("all", geometry = TRUE))
+  expect_equal(
+    nrow(dplyr::filter(result_geom, common_name == "United States")),
+    nrow(get_country_info("United States", geometry = TRUE))
+  )
+})
